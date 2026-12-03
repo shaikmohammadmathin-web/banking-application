@@ -1,0 +1,3796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusCore EduBank — Educational Digital Banking Simulator</title>
+  <style>
+    /* ==================== DESIGN SYSTEM TOKENS ==================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+
+      --secondary: #0f766e;
+      --secondary-hover: #115e59;
+
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== 1. SANDBOX BANNER ==================== */
+    .sandbox-banner {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 8px 20px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .btn-banner-reset {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-banner-reset:hover {
+      background: #475569;
+    }
+
+    /* ==================== TOAST NOTIFICATIONS ==================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 370px;
+    }
+
+    .toast {
+      background: var(--bg-surface);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      border-left-width: 4px;
+      animation: slideIn 0.25s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    .toast strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .toast span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ==================== BUTTONS & FORMS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #ffffff;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-link:hover { text-decoration: underline; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .form-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    /* ==================== 2. AUTHENTICATION SCREEN ==================== */
+    .auth-wrapper {
+      min-height: calc(100vh - 38px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-container {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      max-width: 1060px;
+      width: 100%;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .auth-brand-panel {
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: #3b82f6;
+      color: #ffffff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #93c5fd;
+    }
+
+    .brand-desc {
+      color: #cbd5e1;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .demo-accounts-box h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .demo-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .demo-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-profile-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .demo-profile-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #60a5fa;
+    }
+
+    .demo-profile-btn .demo-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .demo-profile-btn .demo-meta {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .auth-form-panel {
+      padding: 36px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      padding: 8px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-form h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .form-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* ==================== APP SHELL & SIDEBAR ==================== */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - 38px);
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+
+    .sidebar-title {
+      display: block;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .sidebar-tag {
+      font-size: 11px;
+      color: #60a5fa;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid #1e293b;
+      padding-top: 14px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .user-meta strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .user-meta span {
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-footer .btn-outline {
+      background: transparent;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+
+    .sidebar-footer .btn-outline:hover {
+      background: #1e293b;
+    }
+
+    /* ==================== MAIN TOPBAR & CONTENT ==================== */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notif-wrapper {
+      position: relative;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .notif-dropdown {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 330px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      z-index: 1000;
+    }
+
+    .notif-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .notif-list {
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .notif-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+
+    .notif-item.unread {
+      background: var(--primary-soft);
+    }
+
+    .notif-item time {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .content-area {
+      padding: 24px 28px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ==================== 3. CARDS, GRIDS & ACCOUNT CARDS ==================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      margin-bottom: 0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .account-card {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      color: #ffffff;
+      position: relative;
+      box-shadow: var(--shadow-md);
+    }
+
+    .account-card.savings {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .account-card.current {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    }
+
+    .acc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .acc-type-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .acc-number {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+
+    .acc-balance-label {
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+
+    .acc-balance-amount {
+      font-size: 26px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin: 2px 0 12px;
+    }
+
+    .acc-details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+    }
+
+    .acc-details-grid span {
+      display: block;
+      opacity: 0.82;
+    }
+
+    .acc-details-grid strong {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .edu-callout-card {
+      background: #f8fafc;
+    }
+
+    .concept-item {
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin: 12px 0;
+    }
+
+    .concept-item strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .concept-item p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* ==================== TABLES & BADGES ==================== */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .data-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .text-right { text-align: right !important; }
+    .text-success { color: var(--success) !important; }
+    .text-danger { color: var(--danger) !important; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==================== 4. TRANSFER PREVIEW & JOURNAL ==================== */
+    .preview-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+
+    .preview-row.total {
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 6px;
+      padding-top: 8px;
+      color: var(--primary);
+    }
+
+    .journal-box {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .journal-box h4, .rule-checklist h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .journal-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .journal-line.debit { background: #fef2f2; color: #991b1b; }
+    .journal-line.credit { background: #f0fdf4; color: #166534; }
+
+    .rule-checklist ul {
+      list-style: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .rule-checklist li {
+      margin-bottom: 5px;
+    }
+
+    /* ==================== 5 & 6. BENEFICIARIES & TELLER ==================== */
+    .ben-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ben-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ben-card strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .ben-card span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .holds-panel {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .hold-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--warning-bg);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-top: 8px;
+      gap: 10px;
+    }
+
+    .atm-box {
+      margin-top: 18px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .notes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .note-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #4ade80;
+    }
+
+    /* ==================== 7 & 8. FILTERS & STATEMENTS ==================== */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .statement-sheet {
+      margin-top: 20px;
+      border: 1px solid #cbd5e1;
+      padding: 24px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .stmt-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--text-primary);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stmt-customer-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stmt-summary-boxes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stmt-box {
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .stmt-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stmt-box strong {
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    /* ==================== 9. LAB & QUIZ ==================== */
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scenario-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .scenario-card h4 {
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .scenario-card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .quiz-question {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-question p {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.12s;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) { background: #f8fafc; }
+    .quiz-opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 600; }
+    .quiz-opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    /* ==================== MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      max-width: 540px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-split, .two-col-grid, .auth-container { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 38px;
+        bottom: 0;
+        z-index: 1500;
+        transition: left 0.25s ease;
+      }
+      .sidebar.open { left: 0; }
+      .mobile-menu-btn { display: inline-block; }
+      .accounts-grid, .kpi-grid, .form-row, .stmt-summary-boxes { grid-template-columns: 1fr; }
+      .content-area { padding: 16px; }
+      .sandbox-banner { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ==================== PRINT STYLES FOR STATEMENTS ==================== */
+    @media print {
+      .sandbox-banner, .sidebar, .topbar, .no-print {
+        display: none !important;
+      }
+      .app-shell, .main-wrapper, .content-area, .card {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Educational Sandbox Disclaimer Banner -->
+  <div class="sandbox-banner" role="region" aria-label="Educational Simulation Notice">
+    <span><strong>EDUCATIONAL SANDBOX SIMULATION:</strong> All accounts, balances, IFSC codes, and transactions are 100% fictional. Do not enter real banking credentials.</span>
+    <button id="btn-reset-demo" class="btn-banner-reset" title="Restore factory demo dataset">Reset Demo Data</button>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ==================== 2. AUTHENTICATION & KYC REGISTRATION VIEW ==================== -->
+  <section id="auth-view" class="auth-wrapper">
+    <div class="auth-container">
+      <!-- Left Info & 1-Click Demo Panel -->
+      <div class="auth-brand-panel">
+        <div>
+          <div class="brand-header">
+            <div class="brand-logo">NC</div>
+            <div>
+              <h1>NexusCore EduBank</h1>
+              <p class="brand-sub">Core Banking &amp; FinTech Sandbox</p>
+            </div>
+          </div>
+
+          <p class="brand-desc">
+            An interactive educational simulator demonstrating retail banking workflows, Savings vs. Current account rules, IMPS/NEFT/RTGS payment rails, beneficiary cooling limits, and double-entry General Ledger mechanics.
+          </p>
+        </div>
+
+        <div class="demo-accounts-box">
+          <h3>1-Click Fictional Demo Profiles</h3>
+          <p class="demo-hint">Select any profile to launch directly into different banking scenarios:</p>
+          <div id="demo-profile-cards" class="demo-cards-list"></div>
+        </div>
+      </div>
+
+      <!-- Right Login / Registration Card -->
+      <div class="auth-form-panel">
+        <div class="auth-tabs" role="tablist">
+          <button id="tab-login" class="auth-tab active" role="tab" aria-selected="true">Customer Sign In</button>
+          <button id="tab-register" class="auth-tab" role="tab" aria-selected="false">Open New Account (KYC)</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <h2>Welcome Back</h2>
+          <p class="form-subtitle">Sign in with a fictional customer ID or email.</p>
+
+          <div class="form-group">
+            <label for="login-email">Email or Customer ID</label>
+            <input type="text" id="login-email" value="aarav.sharma@edubank.sim" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Simulated Password</label>
+            <input type="password" id="login-password" value="Demo@1234" required />
+          </div>
+
+          <div id="login-error" class="form-error hidden"></div>
+
+          <button type="submit" class="btn btn-primary btn-block">Sign In to Digital Banking</button>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="register-form" class="auth-form hidden">
+          <h2>Open Educational Account</h2>
+          <p class="form-subtitle">Opens both a Savings Account &amp; Current Account with starter sandbox funds.</p>
+
+          <div class="form-group">
+            <label for="reg-name">Full Name (Fictional)</label>
+            <input type="text" id="reg-name" placeholder="e.g., Meera Krishnan" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-email">Email Address</label>
+              <input type="email" id="reg-email" placeholder="meera@edubank.sim" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">Mobile Number</label>
+              <input type="text" id="reg-phone" placeholder="+91 90000 12345" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-password">Password</label>
+              <input type="password" id="reg-password" value="EduBank@2026" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-pin">4-Digit Transaction PIN</label>
+              <input type="password" id="reg-pin" maxlength="4" pattern="\d{4}" placeholder="1234" value="1234" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-deposit">Initial Sandbox Savings Deposit (₹)</label>
+            <input type="number" id="reg-deposit" min="1000" max="500000" value="25000" required />
+          </div>
+
+          <div id="register-error" class="form-error hidden"></div>
+
+          <button type="submit" class="btn btn-primary btn-block">Complete KYC &amp; Open Accounts</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN BANKING APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">NC</div>
+        <div>
+          <span class="sidebar-title">NexusCore</span>
+          <span class="sidebar-tag">EduBank Simulator</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Banking Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span> Dashboard &amp; Accounts
+        </button>
+        <button class="nav-item" data-view="transfers">
+          <span class="nav-icon">💸</span> Fund Transfers
+        </button>
+        <button class="nav-item" data-view="beneficiaries">
+          <span class="nav-icon">👥</span> Beneficiaries
+        </button>
+        <button class="nav-item" data-view="teller">
+          <span class="nav-icon">🏧</span> Deposit &amp; Withdrawal
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon">📜</span> Transaction History
+        </button>
+        <button class="nav-item" data-view="statements">
+          <span class="nav-icon">📄</span> Account Statements
+        </button>
+        <button class="nav-item" data-view="lab">
+          <span class="nav-icon">🎓</span> Banking Simulator Lab
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebar-avatar">AS</div>
+          <div class="user-meta">
+            <strong id="sidebar-user-name">Aarav Sharma</strong>
+            <span id="sidebar-cif">CIF: CIF-100948</span>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-outline btn-block btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h2 id="page-title">Dashboard &amp; Accounts</h2>
+            <p id="page-subtitle" class="topbar-sub">Real-time multi-account overview &amp; liquidity status</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btn-toggle-mask" class="btn btn-outline btn-sm" title="Mask or Reveal Balances">
+            👁️ <span id="mask-label">Hide Balances</span>
+          </button>
+
+          <!-- 9. Notification Bell -->
+          <div class="notif-wrapper">
+            <button id="btn-notif-bell" class="notif-btn" aria-label="Transaction Notifications">
+              🔔 <span id="notif-badge" class="notif-badge">0</span>
+            </button>
+            <div id="notif-dropdown" class="notif-dropdown hidden">
+              <div class="notif-header">
+                <strong>Transaction Alerts</strong>
+                <button id="btn-mark-read" class="btn-link">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container -->
+      <main class="content-area">
+        <!-- 3. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-section">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <span class="kpi-label">Total Available Liquidity</span>
+              <div class="kpi-value" id="kpi-available">₹0.00</div>
+              <span class="kpi-meta">Usable funds across active accounts</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Total Ledger Balance</span>
+              <div class="kpi-value" id="kpi-ledger">₹0.00</div>
+              <span class="kpi-meta" id="kpi-holds-note">Includes ₹0.00 uncleared cheque holds</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Monthly Credits (Inflow)</span>
+              <div class="kpi-value text-success" id="kpi-inflow">₹0.00</div>
+              <span class="kpi-meta">Deposits &amp; incoming transfers</span>
+            </div>
+            <div class="card kpi-card">
+              <span class="kpi-label">Monthly Debits (Outflow)</span>
+              <div class="kpi-value text-danger" id="kpi-outflow">₹0.00</div>
+              <span class="kpi-meta">Withdrawals, transfers &amp; rail fees</span>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h3>Savings &amp; Current Accounts</h3>
+            <button id="btn-accrue-interest" class="btn btn-secondary btn-sm">
+              ⚡ Simulate Monthly Savings Interest (+30 Days)
+            </button>
+          </div>
+          <div id="accounts-grid" class="accounts-grid"></div>
+
+          <div class="dashboard-split">
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Recent Ledger Activity</h3>
+                <button class="btn-link" data-nav-target="history">View Full Ledger →</button>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description &amp; Ref</th>
+                      <th>Account</th>
+                      <th>Type</th>
+                      <th class="text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-recent-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card edu-callout-card">
+              <h3>💡 Banking Concept Spotlight</h3>
+              <div class="concept-item">
+                <strong>Available vs. Ledger Balance</strong>
+                <p><em>Ledger Balance</em> is your total book balance. <em>Available Balance</em> subtracts uncleared cheque holds (T+2 clearing). Banks validate withdrawals against Available Balance.</p>
+              </div>
+              <div class="concept-item">
+                <strong>Savings vs. Current Account</strong>
+                <p><strong>Savings</strong> earns interest (4.25% p.a.) but enforces a Minimum Average Balance (MAB) and daily limits. <strong>Current</strong> pays 0% interest, supports high transaction volume, and includes Overdraft (OD) limits.</p>
+              </div>
+              <div class="quick-links">
+                <button class="btn btn-primary btn-sm" data-nav-target="transfers">New Transfer</button>
+                <button class="btn btn-outline btn-sm" data-nav-target="teller">Simulate ATM / Deposit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. FUND TRANSFERS VIEW -->
+        <section id="view-transfers" class="view-section hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Initiate Fund Transfer</h3>
+              <p class="card-sub">Simulates real-time balance checks, payment rail fees, PIN authorization, and double-entry posting.</p>
+
+              <form id="transfer-form" class="stacked-form">
+                <div class="form-group">
+                  <label for="tx-mode">Transfer Mode</label>
+                  <select id="tx-mode">
+                    <option value="external">External Beneficiary Transfer (IMPS / NEFT / RTGS)</option>
+                    <option value="internal">Self-Account Sweep (Savings ↔ Current)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="tx-source-acc">Debit From Account</label>
+                  <select id="tx-source-acc"></select>
+                </div>
+
+                <div class="form-group" id="tx-dest-ext-group">
+                  <label for="tx-beneficiary">Credit To Beneficiary</label>
+                  <select id="tx-beneficiary"></select>
+                </div>
+
+                <div class="form-group hidden" id="tx-dest-int-group">
+                  <label for="tx-dest-acc">Credit To Own Account</label>
+                  <select id="tx-dest-acc"></select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="tx-rail">Clearing Payment Rail</label>
+                    <select id="tx-rail">
+                      <option value="IMPS">IMPS — Instant 24x7 (Fee: ₹5.00 | Max ₹5L)</option>
+                      <option value="NEFT">NEFT — Hourly Batch (Fee: ₹0.00 | No Min)</option>
+                      <option value="RTGS">RTGS — High-Value Real-Time (Fee: ₹25.00 | Min ₹2,00,000)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="tx-amount">Transfer Amount (₹)</label>
+                    <input type="number" id="tx-amount" min="1" step="0.01" placeholder="5000" value="5000" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="tx-remarks">Payment Remarks / Narration</label>
+                    <input type="text" id="tx-remarks" placeholder="e.g., Monthly Rent / Vendor Invoice" value="Educational Transfer" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="tx-pin">4-Digit Security PIN</label>
+                    <input type="password" id="tx-pin" maxlength="4" placeholder="1234" value="1234" required />
+                  </div>
+                </div>
+
+                <div id="transfer-error" class="form-error hidden"></div>
+
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary">Authorize &amp; Execute Transfer</button>
+                  <button type="button" id="btn-retry-idempotency" class="btn btn-outline" disabled title="Tests duplicate network retry protection">
+                    🔁 Simulate Duplicate Network Retry
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Pre-Flight Accounting & Validation Preview -->
+            <div class="card">
+              <h3>Pre-Flight Settlement &amp; Accounting Preview</h3>
+              <p class="card-sub">Inspect how core banking validates this payment before committing to the ledger.</p>
+
+              <div class="preview-box">
+                <div class="preview-row"><span>Principal Amount:</span><strong id="prev-principal">₹0.00</strong></div>
+                <div class="preview-row"><span>Rail Clearing Fee:</span><strong id="prev-fee">₹5.00</strong></div>
+                <div class="preview-row total"><span>Total Debit Impact:</span><strong id="prev-total">₹5.00</strong></div>
+                <div class="preview-row"><span>Post-Transfer Available:</span><strong id="prev-remaining">₹0.00</strong></div>
+              </div>
+
+              <div class="journal-box">
+                <h4>Double-Entry General Ledger Impact</h4>
+                <div class="journal-line debit">
+                  <span>DR (Debit) Customer Liability Account</span>
+                  <span id="prev-dr">₹0.00</span>
+                </div>
+                <div class="journal-line credit">
+                  <span>CR (Credit) Clearing Settlement / Beneficiary</span>
+                  <span id="prev-cr-main">₹0.00</span>
+                </div>
+                <div class="journal-line credit">
+                  <span>CR (Credit) Bank Fee Income GL-4010</span>
+                  <span id="prev-cr-fee">₹0.00</span>
+                </div>
+              </div>
+
+              <div class="rule-checklist">
+                <h4>Active Risk &amp; Compliance Checks</h4>
+                <ul>
+                  <li>✔ Available Balance + Current Overdraft check</li>
+                  <li>✔ Beneficiary 24-hour cooling-period cap (₹50,000 max for newly added payees)</li>
+                  <li>✔ RTGS minimum floor check (₹2,00,000)</li>
+                  <li>✔ UUID Idempotency-Key duplicate prevention</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. BENEFICIARY MANAGEMENT VIEW -->
+        <section id="view-beneficiaries" class="view-section hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Add New Beneficiary (Payee)</h3>
+              <p class="card-sub">Newly registered beneficiaries enter a simulated 24-hour cooling cap (₹50,000 max) until verified.</p>
+
+              <form id="beneficiary-form" class="stacked-form">
+                <div class="form-group">
+                  <label for="ben-name">Beneficiary Full Name</label>
+                  <input type="text" id="ben-name" placeholder="e.g., Kavita Menon" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ben-bank">Bank Name</label>
+                    <select id="ben-bank">
+                      <option value="State National SimBank">State National SimBank</option>
+                      <option value="Axis Metro EduBank">Axis Metro EduBank</option>
+                      <option value="HDFC Virtual Trust">HDFC Virtual Trust</option>
+                      <option value="ICICI Sandbox Corp">ICICI Sandbox Corp</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ben-ifsc">IFSC / Routing Code</label>
+                    <input type="text" id="ben-ifsc" placeholder="SNSB0001042" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ben-acc">Account Number (Fictional)</label>
+                    <input type="text" id="ben-acc" placeholder="91827364501" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="ben-limit">Daily Transfer Limit (₹)</label>
+                    <input type="number" id="ben-limit" min="1000" max="1000000" value="100000" required />
+                  </div>
+                </div>
+                <div id="ben-error" class="form-error hidden"></div>
+                <button type="submit" class="btn btn-primary">Register Beneficiary</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h3>Registered Beneficiaries</h3>
+                <span class="badge badge-info" id="ben-count-badge">0 Active</span>
+              </div>
+              <div id="beneficiaries-list" class="ben-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DEPOSIT & WITHDRAWAL TELLER SIMULATION -->
+        <section id="view-teller" class="view-section hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Branch / Digital Deposit Simulator</h3>
+              <p class="card-sub">Compare immediate cash/payroll credit vs. T+2 cheque clearing holds.</p>
+
+              <form id="deposit-form" class="stacked-form">
+                <div class="form-group">
+                  <label for="dep-account">Target Account</label>
+                  <select id="dep-account"></select>
+                </div>
+                <div class="form-group">
+                  <label for="dep-channel">Deposit Channel</label>
+                  <select id="dep-channel">
+                    <option value="CASH">Cash Deposit Machine (CDM) — Instant Credit</option>
+                    <option value="PAYROLL">Direct Payroll / NEFT Inward — Instant Credit</option>
+                    <option value="CHEQUE">Paper Cheque Deposit — T+2 Clearing Hold</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="dep-amount">Deposit Amount (₹)</label>
+                  <input type="number" id="dep-amount" min="100" max="1000000" value="10000" required />
+                </div>
+                <div class="form-group">
+                  <label for="dep-note">Reference / Cheque Number</label>
+                  <input type="text" id="dep-note" placeholder="e.g., CHQ-884920 or Cash Deposit" value="CDM-REF-104" required />
+                </div>
+                <button type="submit" class="btn btn-success btn-block">Process Deposit</button>
+              </form>
+
+              <div class="holds-panel">
+                <div class="card-header-row">
+                  <h4>Pending Cheque Clearing Holds</h4>
+                  <button id="btn-clear-holds" class="btn btn-outline btn-sm">Clear All Holds (Simulate T+2)</button>
+                </div>
+                <div id="holds-list" class="holds-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>ATM &amp; Branch Withdrawal Simulator</h3>
+              <p class="card-sub">Tests daily ATM cash limits, PIN verification, and note denomination dispensing.</p>
+
+              <form id="withdraw-form" class="stacked-form">
+                <div class="form-group">
+                  <label for="wd-account">Withdraw From Account</label>
+                  <select id="wd-account"></select>
+                </div>
+                <div class="form-group">
+                  <label for="wd-channel">Withdrawal Channel</label>
+                  <select id="wd-channel">
+                    <option value="ATM">ATM Cash Withdrawal (Multiples of ₹100 | ₹40,000 daily cap)</option>
+                    <option value="BRANCH">Branch Teller Cash Withdrawal (Up to Available Balance)</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="wd-amount">Amount (₹)</label>
+                    <input type="number" id="wd-amount" min="100" step="100" value="2800" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="wd-pin">4-Digit PIN</label>
+                    <input type="password" id="wd-pin" maxlength="4" value="1234" required />
+                  </div>
+                </div>
+                <div id="wd-error" class="form-error hidden"></div>
+                <button type="submit" class="btn btn-danger btn-block">Dispense Cash / Withdraw</button>
+              </form>
+
+              <div id="atm-dispenser-box" class="atm-box hidden">
+                <h4>💵 ATM Cash Dispenser Output</h4>
+                <div id="atm-notes-breakdown" class="notes-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. TRANSACTION HISTORY & SEARCH/FILTERS VIEW -->
+        <section id="view-history" class="view-section hidden">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Complete Transaction Ledger</h3>
+              <span class="badge badge-info" id="history-count-badge">0 Records</span>
+            </div>
+
+            <div class="filter-bar">
+              <input type="text" id="filter-search" placeholder="Search by reference ID, narration, or channel..." />
+              <select id="filter-account">
+                <option value="ALL">All Accounts</option>
+              </select>
+              <select id="filter-type">
+                <option value="ALL">All Types (Credit &amp; Debit)</option>
+                <option value="CREDIT">Credits Only (+)</option>
+                <option value="DEBIT">Debits Only (-)</option>
+              </select>
+              <input type="date" id="filter-date-from" title="From Date" />
+              <input type="date" id="filter-date-to" title="To Date" />
+              <button id="btn-clear-filters" class="btn btn-outline btn-sm">Clear</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Ref / UTR</th>
+                    <th>Account</th>
+                    <th>Narration &amp; Channel</th>
+                    <th>Status</th>
+                    <th class="text-right">Amount</th>
+                    <th class="text-right">Running Balance</th>
+                    <th>Voucher</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. ACCOUNT STATEMENTS VIEW -->
+        <section id="view-statements" class="view-section hidden">
+          <div class="card">
+            <div class="statement-controls no-print">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="stmt-account">Select Account for Statement</label>
+                  <select id="stmt-account"></select>
+                </div>
+                <div class="form-group">
+                  <label for="stmt-from">Period Start</label>
+                  <input type="date" id="stmt-from" />
+                </div>
+                <div class="form-group">
+                  <label for="stmt-to">Period End</label>
+                  <input type="date" id="stmt-to" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button id="btn-generate-stmt" class="btn btn-primary">Generate Statement</button>
+                <button id="btn-export-csv" class="btn btn-secondary">⬇ Export CSV</button>
+                <button id="btn-print-stmt" class="btn btn-outline">🖨️ Print / Save PDF</button>
+              </div>
+            </div>
+
+            <div id="statement-sheet" class="statement-sheet">
+              <div class="stmt-header">
+                <div>
+                  <h2>NEXUSCORE EDUBANK LTD.</h2>
+                  <p>Simulated Core Banking Statement • Educational Sandbox</p>
+                </div>
+                <div class="text-right">
+                  <strong id="stmt-acc-title">Savings Account</strong>
+                  <p id="stmt-acc-num">A/C: 0000000000</p>
+                  <p id="stmt-ifsc">IFSC: NXCR0001001</p>
+                </div>
+              </div>
+
+              <div class="stmt-customer-bar">
+                <div><strong>Account Holder:</strong> <span id="stmt-holder-name">-</span></div>
+                <div><strong>CIF ID:</strong> <span id="stmt-cif">-</span></div>
+                <div><strong>Statement Period:</strong> <span id="stmt-period-label">All Dates</span></div>
+              </div>
+
+              <div class="stmt-summary-boxes">
+                <div class="stmt-box"><span>Opening Balance</span><strong id="stmt-opening">₹0.00</strong></div>
+                <div class="stmt-box"><span>Total Credits (+)</span><strong class="text-success" id="stmt-credits">₹0.00</strong></div>
+                <div class="stmt-box"><span>Total Debits (-)</span><strong class="text-danger" id="stmt-debits">₹0.00</strong></div>
+                <div class="stmt-box"><span>Closing Balance</span><strong id="stmt-closing">₹0.00</strong></div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table stmt-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Ref No.</th>
+                      <th>Transaction Particulars</th>
+                      <th class="text-right">Debit (₹)</th>
+                      <th class="text-right">Credit (₹)</th>
+                      <th class="text-right">Balance (₹)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stmt-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. EDUCATIONAL BANKING SIMULATOR LAB -->
+        <section id="view-lab" class="view-section hidden">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Interactive Banking Scenarios</h3>
+              <p class="card-sub">Trigger real-world banking edge cases to observe how core banking engines protect ledger integrity.</p>
+
+              <div class="scenario-list">
+                <div class="scenario-card">
+                  <h4>Scenario 1: Insufficient Funds (NSF) Rollback</h4>
+                  <p>Attempt to transfer ₹9,50,000 when available balance is lower. Observe atomic rejection without partial deduction.</p>
+                  <button class="btn btn-outline btn-sm" data-scenario="nsf">Load NSF Scenario in Transfers</button>
+                </div>
+
+                <div class="scenario-card">
+                  <h4>Scenario 2: Cheque Clearing Float (T+2 Hold)</h4>
+                  <p>Deposit a ₹50,000 cheque. Notice Ledger Balance rises immediately while Available Balance waits for clearing.</p>
+                  <button class="btn btn-outline btn-sm" data-scenario="cheque">Simulate ₹50,000 Cheque Deposit</button>
+                </div>
+
+                <div class="scenario-card">
+                  <h4>Scenario 3: Current Account Overdraft Facility</h4>
+                  <p>Current accounts allow negative balances up to an approved Overdraft Limit to prevent business cheque bounces.</p>
+                  <button class="btn btn-outline btn-sm" data-scenario="overdraft">Test Overdraft Transfer</button>
+                </div>
+
+                <div class="scenario-card">
+                  <h4>Scenario 4: Compound Savings Interest (ACT/365)</h4>
+                  <p>Credit 30 days of accrued interest at 4.25% p.a. to your Savings Account and inspect the General Ledger interest expense entry.</p>
+                  <button class="btn btn-outline btn-sm" data-scenario="interest">Run Monthly Interest Batch</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Banking Knowledge Self-Check Quiz</h3>
+              <p class="card-sub">Test your understanding of retail banking operations.</p>
+              <div id="quiz-container" class="quiz-container"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Double-Entry Accounting Voucher Modal -->
+  <div id="voucher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Double-Entry Accounting Voucher</h3>
+        <button id="btn-close-modal" class="btn-close" aria-label="Close Modal">✕</button>
+      </div>
+      <div id="voucher-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       MODULE 1: FICTIONAL DEMO DATASET & BANKING QUIZ
+       ============================================================================ */
+    const STORAGE_KEY = 'nexuscore_edubank_v1';
+
+    const DEMO_SEED_DATA = {
+      users: [
+        {
+          id: 'USR-101',
+          cif: 'CIF-100948',
+          name: 'Aarav Sharma',
+          email: 'aarav.sharma@edubank.sim',
+          password: 'Demo@1234',
+          phone: '+91 90000 11223',
+          pin: '1234',
+          roleLabel: 'Retail Banking Customer',
+          scenarioNote: 'Savings ₹1,42,500 ledger / ₹1,27,500 available (₹15,000 T+2 hold) + Current ₹68,400.'
+        },
+        {
+          id: 'USR-102',
+          cif: 'CIF-204819',
+          name: 'Priya Nair (Nair Tech Studio)',
+          email: 'priya.nair@edubank.sim',
+          password: 'Demo@1234',
+          phone: '+91 90000 44556',
+          pin: '4321',
+          roleLabel: 'SME Business Current User',
+          scenarioNote: 'SME Current ₹4,85,000 + ₹1,00,000 Overdraft facility for vendor RTGS.'
+        },
+        {
+          id: 'USR-103',
+          cif: 'CIF-309112',
+          name: 'Rohan Verma',
+          email: 'rohan.verma@edubank.sim',
+          password: 'Demo@1234',
+          phone: '+91 90000 77889',
+          pin: '1111',
+          roleLabel: 'Student / NSF Edge-Case Tester',
+          scenarioNote: 'Low balance (₹1,850) ideal for testing Minimum Balance & Insufficient Funds errors.'
+        }
+      ],
+
+      accounts: [
+        {
+          accountId: 'ACC-SAV-101',
+          userId: 'USR-101',
+          type: 'SAVINGS',
+          title: 'Prime Savings Account',
+          accountNumber: '401928374651',
+          ifsc: 'NXCR0001001',
+          interestRate: 4.25,
+          minAvgBalance: 5000,
+          overdraftLimit: 0,
+          dailyTransferLimit: 200000,
+          dailyAtmLimit: 40000,
+          ledgerBalance: 142500.00,
+          holds: [
+            {
+              holdId: 'HLD-901',
+              amount: 15000.00,
+              reason: 'Outstation Cheque #440192 (T+2 Clearing)',
+              createdAt: '2026-12-02T11:30:00'
+            }
+          ]
+        },
+        {
+          accountId: 'ACC-CUR-101',
+          userId: 'USR-101',
+          type: 'CURRENT',
+          title: 'Advantage Current Account',
+          accountNumber: '801928374990',
+          ifsc: 'NXCR0001001',
+          interestRate: 0.0,
+          minAvgBalance: 10000,
+          overdraftLimit: 25000,
+          dailyTransferLimit: 1000000,
+          dailyAtmLimit: 100000,
+          ledgerBalance: 68400.00,
+          holds: []
+        },
+        {
+          accountId: 'ACC-SAV-102',
+          userId: 'USR-102',
+          type: 'SAVINGS',
+          title: 'Executive Savings Account',
+          accountNumber: '401928375512',
+          ifsc: 'NXCR0001002',
+          interestRate: 4.25,
+          minAvgBalance: 10000,
+          overdraftLimit: 0,
+          dailyTransferLimit: 500000,
+          dailyAtmLimit: 50000,
+          ledgerBalance: 95000.00,
+          holds: []
+        },
+        {
+          accountId: 'ACC-CUR-102',
+          userId: 'USR-102',
+          type: 'CURRENT',
+          title: 'Enterprise Trade Current Account',
+          accountNumber: '801928378821',
+          ifsc: 'NXCR0001002',
+          interestRate: 0.0,
+          minAvgBalance: 25000,
+          overdraftLimit: 100000,
+          dailyTransferLimit: 2500000,
+          dailyAtmLimit: 150000,
+          ledgerBalance: 485000.00,
+          holds: []
+        },
+        {
+          accountId: 'ACC-SAV-103',
+          userId: 'USR-103',
+          type: 'SAVINGS',
+          title: 'Campus Youth Savings',
+          accountNumber: '401928379901',
+          ifsc: 'NXCR0001001',
+          interestRate: 4.25,
+          minAvgBalance: 1000,
+          overdraftLimit: 0,
+          dailyTransferLimit: 50000,
+          dailyAtmLimit: 15000,
+          ledgerBalance: 1850.00,
+          holds: []
+        },
+        {
+          accountId: 'ACC-CUR-103',
+          userId: 'USR-103',
+          type: 'CURRENT',
+          title: 'Freelance Starter Current',
+          accountNumber: '801928379902',
+          ifsc: 'NXCR0001001',
+          interestRate: 0.0,
+          minAvgBalance: 2000,
+          overdraftLimit: 5000,
+          dailyTransferLimit: 100000,
+          dailyAtmLimit: 25000,
+          ledgerBalance: 3200.00,
+          holds: []
+        }
+      ],
+
+      beneficiaries: [
+        {
+          id: 'BEN-01',
+          userId: 'USR-101',
+          name: 'Ananya Rao',
+          bankName: 'State National SimBank',
+          ifsc: 'SNSB0001042',
+          accountNumber: '91002348910',
+          dailyLimit: 200000,
+          verified: true
+        },
+        {
+          id: 'BEN-02',
+          userId: 'USR-101',
+          name: 'Metro Housing Society',
+          bankName: 'HDFC Virtual Trust',
+          ifsc: 'HVTR0000219',
+          accountNumber: '502000918273',
+          dailyLimit: 150000,
+          verified: true
+        },
+        {
+          id: 'BEN-03',
+          userId: 'USR-101',
+          name: 'Vikram Deshmukh (New Payee)',
+          bankName: 'Axis Metro EduBank',
+          ifsc: 'AMEB0004410',
+          accountNumber: '77182930412',
+          dailyLimit: 50000,
+          verified: false
+        },
+        {
+          id: 'BEN-04',
+          userId: 'USR-102',
+          name: 'CloudGrid Servers Pvt Ltd',
+          bankName: 'ICICI Sandbox Corp',
+          ifsc: 'ICSC0000891',
+          accountNumber: '330192837465',
+          dailyLimit: 1000000,
+          verified: true
+        },
+        {
+          id: 'BEN-05',
+          userId: 'USR-103',
+          name: 'Campus Book Depot',
+          bankName: 'State National SimBank',
+          ifsc: 'SNSB0001042',
+          accountNumber: '91009988776',
+          dailyLimit: 25000,
+          verified: true
+        }
+      ],
+
+      transactions: [
+        {
+          txId: 'TXN-890101',
+          utr: 'NXCR26112500192',
+          userId: 'USR-101',
+          accountId: 'ACC-SAV-101',
+          date: '2026-11-25T10:15:00',
+          type: 'CREDIT',
+          channel: 'NEFT',
+          narration: 'Monthly Salary Credit — Horizon Labs Sim',
+          amount: 95000.00,
+          fee: 0,
+          balanceAfter: 147500.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1010 Nostro Clearing Settlement',
+            creditAccount: 'ACC-SAV-101 Customer Savings Liability',
+            feeAccount: 'N/A'
+          }
+        },
+        {
+          txId: 'TXN-890102',
+          utr: 'NXCR26112800411',
+          userId: 'USR-101',
+          accountId: 'ACC-SAV-101',
+          date: '2026-11-28T16:40:00',
+          type: 'DEBIT',
+          channel: 'IMPS',
+          narration: 'Transfer to Metro Housing Society (Rent)',
+          amount: 20000.00,
+          fee: 5.00,
+          balanceAfter: 127495.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'ACC-SAV-101 Customer Savings Liability',
+            creditAccount: 'GL-2090 Outward IMPS Clearing',
+            feeAccount: 'GL-4010 Electronic Fee Revenue (₹5.00)'
+          }
+        },
+        {
+          txId: 'TXN-890103',
+          utr: 'NXCR26120100782',
+          userId: 'USR-101',
+          accountId: 'ACC-SAV-101',
+          date: '2026-12-01T09:05:00',
+          type: 'CREDIT',
+          channel: 'BRANCH',
+          narration: 'Cash Deposit at Mangalagiri EduBranch',
+          amount: 15005.00,
+          fee: 0,
+          balanceAfter: 142500.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1001 Branch Vault Cash Asset',
+            creditAccount: 'ACC-SAV-101 Customer Savings Liability',
+            feeAccount: 'N/A'
+          }
+        },
+        {
+          txId: 'TXN-890104',
+          utr: 'NXCR26112900912',
+          userId: 'USR-101',
+          accountId: 'ACC-CUR-101',
+          date: '2026-11-29T14:20:00',
+          type: 'CREDIT',
+          channel: 'NEFT',
+          narration: 'Consulting Retainer Invoice #INV-204',
+          amount: 68400.00,
+          fee: 0,
+          balanceAfter: 68400.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1010 Nostro Clearing Settlement',
+            creditAccount: 'ACC-CUR-101 Customer Current Liability',
+            feeAccount: 'N/A'
+          }
+        },
+        {
+          txId: 'TXN-890201',
+          utr: 'NXCR26113000115',
+          userId: 'USR-102',
+          accountId: 'ACC-CUR-102',
+          date: '2026-11-30T11:10:00',
+          type: 'CREDIT',
+          channel: 'RTGS',
+          narration: 'Client Milestone Settlement — Apex Retail',
+          amount: 485000.00,
+          fee: 0,
+          balanceAfter: 485000.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1020 RBI RTGS Settlement Reserve',
+            creditAccount: 'ACC-CUR-102 Customer Current Liability',
+            feeAccount: 'N/A'
+          }
+        },
+        {
+          txId: 'TXN-890301',
+          utr: 'NXCR26120100334',
+          userId: 'USR-103',
+          accountId: 'ACC-SAV-103',
+          date: '2026-12-01T18:12:00',
+          type: 'CREDIT',
+          channel: 'IMPS',
+          narration: 'Monthly Pocket Allowance Transfer',
+          amount: 1850.00,
+          fee: 0,
+          balanceAfter: 1850.00,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1010 Nostro Clearing Settlement',
+            creditAccount: 'ACC-SAV-103 Customer Savings Liability',
+            feeAccount: 'N/A'
+          }
+        }
+      ],
+
+      notifications: [
+        {
+          id: 'NTF-01',
+          userId: 'USR-101',
+          title: 'Cheque Hold Placed (T+2 Clearing)',
+          message: '₹15,000.00 cheque #440192 is under clearing. Available balance reflects ₹1,27,500.00.',
+          timestamp: '2026-12-02 11:30',
+          read: false
+        },
+        {
+          id: 'NTF-02',
+          userId: 'USR-101',
+          title: 'Cash Deposit Credited',
+          message: '₹15,005.00 credited to Prime Savings Account (A/C **4651).',
+          timestamp: '2026-12-01 09:05',
+          read: true
+        }
+      ]
+    };
+
+    const BANKING_QUIZ_QUESTIONS = [
+      {
+        id: 'Q1',
+        question: '1. You deposit a ₹20,000 cheque today. Your Ledger Balance increases by ₹20,000, but your Available Balance stays unchanged for 2 business days. Why?',
+        options: [
+          'The bank placed an uncleared funds hold until inter-bank cheque settlement completes.',
+          'Savings accounts never allow cheque deposits.',
+          'The bank deducted a 100% processing fee.'
+        ],
+        answerIndex: 0,
+        explanation: 'Ledger Balance records all posted items, whereas Available Balance only counts cleared funds ready for immediate withdrawal.'
+      },
+      {
+        id: 'Q2',
+        question: '2. In double-entry bank accounting, why is your Savings Account balance classified as a LIABILITY on the bank’s balance sheet?',
+        options: [
+          'Because customers frequently overdraw savings accounts.',
+          'Because the deposited money belongs to you, and the bank owes it back to you on demand.',
+          'Because savings interest is taxed at 50%.'
+        ],
+        answerIndex: 1,
+        explanation: 'Customer deposits are a liability to the bank (it must repay them), while vault cash and loans issued by the bank are assets.'
+      },
+      {
+        id: 'Q3',
+        question: '3. Which Indian electronic payment rail is specifically built for high-value real-time gross settlement with a minimum transfer floor of ₹2,00,000?',
+        options: [
+          'IMPS',
+          'NEFT',
+          'RTGS'
+        ],
+        answerIndex: 2,
+        explanation: 'RTGS (Real-Time Gross Settlement) processes high-value transactions individually in real time starting at ₹2,00,000.'
+      },
+      {
+        id: 'Q4',
+        question: '4. What is the purpose of an Idempotency Key in digital banking APIs?',
+        options: [
+          'To encrypt the customer’s 4-digit ATM PIN.',
+          'To ensure retrying a timed-out payment request does not debit the customer twice.',
+          'To calculate monthly compound interest.'
+        ],
+        answerIndex: 1,
+        explanation: 'If mobile network drops mid-transfer and the app retries the same UUID Idempotency-Key, the core ledger returns the original receipt instead of duplicating the debit.'
+      }
+    ];
+
+    /* ============================================================================
+       MODULE 2: CORE BANKING ENGINE (ACID VALIDATION, DOUBLE-ENTRY, LEDGER)
+       ============================================================================ */
+    const BankingEngine = (() => {
+      let state = null;
+      let lastTransferPayload = null;
+      const processedIdempotencyKeys = new Map();
+
+      function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            state = JSON.parse(raw);
+            return state;
+          } catch (e) {
+            console.warn('Corrupted sandbox state, resetting to seed.', e);
+          }
+        }
+        state = JSON.parse(JSON.stringify(DEMO_SEED_DATA));
+        saveState();
+        return state;
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function resetDemoData() {
+        state = JSON.parse(JSON.stringify(DEMO_SEED_DATA));
+        processedIdempotencyKeys.clear();
+        lastTransferPayload = null;
+        saveState();
+        return state;
+      }
+
+      function getState() {
+        if (!state) loadState();
+        return state;
+      }
+
+      function formatCurrency(amount) {
+        const num = Number(amount) || 0;
+        return '₹' + num.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function generateReference(prefix = 'NXCR') {
+        const stamp = Date.now().toString().slice(-7);
+        const rand = Math.floor(100 + Math.random() * 900);
+        return `${prefix}${stamp}${rand}`;
+      }
+
+      function addNotification(userId, title, message) {
+        state.notifications.unshift({
+          id: 'NTF-' + Date.now(),
+          userId,
+          title,
+          message,
+          timestamp: new Date().toLocaleString('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          read: false
+        });
+        saveState();
+      }
+
+      function authenticateUser(identifier, password) {
+        const clean = identifier.trim().toLowerCase();
+        const user = state.users.find(
+          (u) =>
+            (u.email.toLowerCase() === clean || u.cif.toLowerCase() === clean) &&
+            u.password === password
+        );
+        if (!user) {
+          return { ok: false, error: 'Invalid Customer ID / Email or Password.' };
+        }
+        return { ok: true, user };
+      }
+
+      function registerCustomer({ name, email, phone, password, pin, initialDeposit }) {
+        const cleanEmail = email.trim().toLowerCase();
+        if (state.users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+          return { ok: false, error: 'An account with this email already exists in the sandbox.' };
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          return { ok: false, error: 'Transaction PIN must be exactly 4 digits.' };
+        }
+        const deposit = Number(initialDeposit);
+        if (isNaN(deposit) || deposit < 1000) {
+          return { ok: false, error: 'Minimum opening deposit for Savings Account is ₹1,000.00.' };
+        }
+
+        const userId = 'USR-' + Math.floor(200 + Math.random() * 799);
+        const cif = 'CIF-' + Math.floor(400000 + Math.random() * 599999);
+        const newUser = {
+          id: userId,
+          cif,
+          name: name.trim(),
+          email: cleanEmail,
+          password,
+          phone: phone.trim(),
+          pin,
+          roleLabel: 'Newly Registered KYC Customer',
+          scenarioNote: 'Freshly onboarded user with Savings & Current accounts.'
+        };
+
+        const savAccId = 'ACC-SAV-' + Date.now();
+        const curAccId = 'ACC-CUR-' + (Date.now() + 1);
+
+        const savingsAccount = {
+          accountId: savAccId,
+          userId,
+          type: 'SAVINGS',
+          title: 'Prime Savings Account',
+          accountNumber: '4019' + Math.floor(10000000 + Math.random() * 89999999),
+          ifsc: 'NXCR0001001',
+          interestRate: 4.25,
+          minAvgBalance: 5000,
+          overdraftLimit: 0,
+          dailyTransferLimit: 200000,
+          dailyAtmLimit: 40000,
+          ledgerBalance: deposit,
+          holds: []
+        };
+
+        const currentAccount = {
+          accountId: curAccId,
+          userId,
+          type: 'CURRENT',
+          title: 'Advantage Current Account',
+          accountNumber: '8019' + Math.floor(10000000 + Math.random() * 89999999),
+          ifsc: 'NXCR0001001',
+          interestRate: 0.0,
+          minAvgBalance: 10000,
+          overdraftLimit: 25000,
+          dailyTransferLimit: 1000000,
+          dailyAtmLimit: 100000,
+          ledgerBalance: 0,
+          holds: []
+        };
+
+        state.users.push(newUser);
+        state.accounts.push(savingsAccount, currentAccount);
+
+        state.transactions.unshift({
+          txId: 'TXN-' + Date.now(),
+          utr: generateReference('NXCR'),
+          userId,
+          accountId: savAccId,
+          date: new Date().toISOString(),
+          type: 'CREDIT',
+          channel: 'BRANCH',
+          narration: 'Initial KYC Account Opening Deposit',
+          amount: deposit,
+          fee: 0,
+          balanceAfter: deposit,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: 'GL-1001 Branch Vault Cash Asset',
+            creditAccount: `${savAccId} Customer Savings Liability`,
+            feeAccount: 'N/A'
+          }
+        });
+
+        addNotification(
+          userId,
+          'Welcome to NexusCore EduBank!',
+          `Savings (${savingsAccount.accountNumber}) and Current (${currentAccount.accountNumber}) accounts activated.`
+        );
+
+        saveState();
+        return { ok: true, user: newUser };
+      }
+
+      function getUserAccounts(userId) {
+        return state.accounts.filter((a) => a.userId === userId);
+      }
+
+      function getAccountById(accountId) {
+        return state.accounts.find((a) => a.accountId === accountId);
+      }
+
+      function getHoldTotal(account) {
+        return (account.holds || []).reduce((sum, h) => sum + Number(h.amount), 0);
+      }
+
+      function getAvailableBalance(account) {
+        return Number((account.ledgerBalance - getHoldTotal(account)).toFixed(2));
+      }
+
+      function getMaxSpendablePower(account) {
+        return Number((getAvailableBalance(account) + (account.overdraftLimit || 0)).toFixed(2));
+      }
+
+      function getRailFee(rail, isInternal = false) {
+        if (isInternal) return 0;
+        if (rail === 'IMPS') return 5.0;
+        if (rail === 'RTGS') return 25.0;
+        return 0.0;
+      }
+
+      function executeTransfer({
+        userId,
+        mode,
+        sourceAccountId,
+        destAccountId,
+        beneficiaryId,
+        rail,
+        amount,
+        remarks,
+        pin,
+        idempotencyKey
+      }) {
+        if (idempotencyKey && processedIdempotencyKeys.has(idempotencyKey)) {
+          return {
+            ok: true,
+            idempotentReplay: true,
+            receipt: processedIdempotencyKeys.get(idempotencyKey)
+          };
+        }
+
+        const user = state.users.find((u) => u.id === userId);
+        if (!user || user.pin !== pin) {
+          return { ok: false, error: 'Authorization Failed: Invalid 4-digit Transaction PIN.' };
+        }
+
+        const sourceAcc = getAccountById(sourceAccountId);
+        if (!sourceAcc) {
+          return { ok: false, error: 'Source account not found.' };
+        }
+
+        const cleanAmount = Number(amount);
+        if (isNaN(cleanAmount) || cleanAmount <= 0) {
+          return { ok: false, error: 'Enter a valid transfer amount greater than ₹0.00.' };
+        }
+
+        const isInternal = mode === 'internal';
+        const fee = getRailFee(rail, isInternal);
+        const totalDebit = Number((cleanAmount + fee).toFixed(2));
+
+        if (!isInternal && rail === 'RTGS' && cleanAmount < 200000) {
+          return {
+            ok: false,
+            error: 'RTGS Validation Error: Minimum transfer amount for RTGS rail is ₹2,00,000.00. Use IMPS or NEFT.'
+          };
+        }
+        if (!isInternal && rail === 'IMPS' && cleanAmount > 500000) {
+          return {
+            ok: false,
+            error: 'IMPS Validation Error: Maximum single IMPS transaction limit is ₹5,00,000.00.'
+          };
+        }
+
+        if (cleanAmount > sourceAcc.dailyTransferLimit) {
+          return {
+            ok: false,
+            error: `Account Velocity Limit Exceeded: Max daily limit for ${sourceAcc.title} is ${formatCurrency(sourceAcc.dailyTransferLimit)}.`
+          };
+        }
+
+        const spendable = getMaxSpendablePower(sourceAcc);
+        if (totalDebit > spendable) {
+          return {
+            ok: false,
+            error: `Insufficient Available Funds (NSF): Required ${formatCurrency(totalDebit)} (incl. ${formatCurrency(fee)} fee), but spendable power is ${formatCurrency(spendable)}.`
+          };
+        }
+
+        let counterpartyLabel = '';
+        let destAcc = null;
+
+        if (isInternal) {
+          if (sourceAccountId === destAccountId) {
+            return { ok: false, error: 'Source and destination accounts cannot be the same.' };
+          }
+          destAcc = getAccountById(destAccountId);
+          if (!destAcc) {
+            return { ok: false, error: 'Destination internal account not found.' };
+          }
+          counterpartyLabel = `${destAcc.title} (**${destAcc.accountNumber.slice(-4)})`;
+        } else {
+          const ben = state.beneficiaries.find((b) => b.id === beneficiaryId);
+          if (!ben) {
+            return { ok: false, error: 'Please select a valid registered beneficiary.' };
+          }
+          const effectiveLimit = ben.verified ? ben.dailyLimit : Math.min(ben.dailyLimit, 50000);
+          if (cleanAmount > effectiveLimit) {
+            return {
+              ok: false,
+              error: ben.verified
+                ? `Beneficiary Daily Limit Exceeded: Max limit for ${ben.name} is ${formatCurrency(ben.dailyLimit)}.`
+                : `Cooling Period Cap: Unverified new payee "${ben.name}" is capped at ₹50,000.00. Verify payee in Beneficiaries tab.`
+            };
+          }
+          counterpartyLabel = `${ben.name} (${ben.bankName})`;
+        }
+
+        sourceAcc.ledgerBalance = Number((sourceAcc.ledgerBalance - totalDebit).toFixed(2));
+        const utr = generateReference('NXCR');
+        const nowIso = new Date().toISOString();
+
+        const debitTx = {
+          txId: 'TXN-' + Date.now(),
+          utr,
+          userId,
+          accountId: sourceAcc.accountId,
+          date: nowIso,
+          type: 'DEBIT',
+          channel: isInternal ? 'INTERNAL' : rail,
+          narration: `${isInternal ? 'Self Transfer to' : rail + ' to'} ${counterpartyLabel} — ${remarks}`,
+          amount: totalDebit,
+          fee,
+          balanceAfter: sourceAcc.ledgerBalance,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: `${sourceAcc.accountId} Customer ${sourceAcc.type} Liability`,
+            creditAccount: isInternal
+              ? `${destAcc.accountId} Customer ${destAcc.type} Liability`
+              : `GL-2090 Outward ${rail} Settlement`,
+            feeAccount: fee > 0 ? `GL-4010 Electronic Fee Revenue (${formatCurrency(fee)})` : 'N/A'
+          }
+        };
+        state.transactions.unshift(debitTx);
+
+        if (isInternal && destAcc) {
+          destAcc.ledgerBalance = Number((destAcc.ledgerBalance + cleanAmount).toFixed(2));
+          state.transactions.unshift({
+            txId: 'TXN-' + (Date.now() + 1),
+            utr,
+            userId,
+            accountId: destAcc.accountId,
+            date: nowIso,
+            type: 'CREDIT',
+            channel: 'INTERNAL',
+            narration: `Self Sweep from ${sourceAcc.title} (**${sourceAcc.accountNumber.slice(-4)}) — ${remarks}`,
+            amount: cleanAmount,
+            fee: 0,
+            balanceAfter: destAcc.ledgerBalance,
+            status: 'SETTLED',
+            journal: {
+              debitAccount: `${sourceAcc.accountId} Customer ${sourceAcc.type} Liability`,
+              creditAccount: `${destAcc.accountId} Customer ${destAcc.type} Liability`,
+              feeAccount: 'N/A'
+            }
+          });
+        }
+
+        addNotification(
+          userId,
+          `Debit Alert: ${formatCurrency(totalDebit)}`,
+          `${isInternal ? 'Internal transfer' : rail + ' payment'} to ${counterpartyLabel} settled (UTR: ${utr}).`
+        );
+
+        const key = idempotencyKey || 'IDEMP-' + Date.now();
+        const receipt = { utr, amount: cleanAmount, fee, totalDebit, counterpartyLabel };
+        processedIdempotencyKeys.set(key, receipt);
+        lastTransferPayload = {
+          userId,
+          mode,
+          sourceAccountId,
+          destAccountId,
+          beneficiaryId,
+          rail,
+          amount: cleanAmount,
+          remarks,
+          pin,
+          idempotencyKey: key
+        };
+
+        saveState();
+        return { ok: true, idempotentReplay: false, receipt };
+      }
+
+      function getLastTransferPayload() {
+        return lastTransferPayload;
+      }
+
+      function addBeneficiary({ userId, name, bankName, ifsc, accountNumber, dailyLimit }) {
+        if (!/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(ifsc.trim())) {
+          return { ok: false, error: 'Invalid IFSC format. Example: SNSB0001042 (11 characters).' };
+        }
+        if (!/^\d{9,16}$/.test(accountNumber.trim())) {
+          return { ok: false, error: 'Account number must be 9 to 16 digits.' };
+        }
+
+        const ben = {
+          id: 'BEN-' + Date.now(),
+          userId,
+          name: name.trim(),
+          bankName,
+          ifsc: ifsc.trim().toUpperCase(),
+          accountNumber: accountNumber.trim(),
+          dailyLimit: Number(dailyLimit),
+          verified: false
+        };
+        state.beneficiaries.push(ben);
+        addNotification(
+          userId,
+          'New Beneficiary Added (Cooling Active)',
+          `${ben.name} added. Capped at ₹50,000 for 24h until OTP verified.`
+        );
+        saveState();
+        return { ok: true, beneficiary: ben };
+      }
+
+      function verifyBeneficiary(userId, benId) {
+        const ben = state.beneficiaries.find((b) => b.id === benId && b.userId === userId);
+        if (!ben) return { ok: false };
+        ben.verified = true;
+        addNotification(
+          userId,
+          'Beneficiary Verified',
+          `${ben.name} is now verified for full daily limit (${formatCurrency(ben.dailyLimit)}).`
+        );
+        saveState();
+        return { ok: true };
+      }
+
+      function deleteBeneficiary(userId, benId) {
+        state.beneficiaries = state.beneficiaries.filter((b) => !(b.id === benId && b.userId === userId));
+        saveState();
+        return { ok: true };
+      }
+
+      function simulateDeposit({ userId, accountId, channel, amount, note }) {
+        const acc = getAccountById(accountId);
+        const cleanAmount = Number(amount);
+        if (!acc || isNaN(cleanAmount) || cleanAmount <= 0) {
+          return { ok: false, error: 'Invalid deposit parameters.' };
+        }
+
+        acc.ledgerBalance = Number((acc.ledgerBalance + cleanAmount).toFixed(2));
+        const isCheque = channel === 'CHEQUE';
+
+        if (isCheque) {
+          acc.holds.push({
+            holdId: 'HLD-' + Date.now(),
+            amount: cleanAmount,
+            reason: `Cheque Deposit (${note}) — T+2 Clearing Hold`,
+            createdAt: new Date().toISOString()
+          });
+        }
+
+        const utr = generateReference('DEP');
+        state.transactions.unshift({
+          txId: 'TXN-' + Date.now(),
+          utr,
+          userId,
+          accountId: acc.accountId,
+          date: new Date().toISOString(),
+          type: 'CREDIT',
+          channel,
+          narration: `${channel} Deposit — ${note}`,
+          amount: cleanAmount,
+          fee: 0,
+          balanceAfter: acc.ledgerBalance,
+          status: isCheque ? 'HOLD_PENDING' : 'SETTLED',
+          journal: {
+            debitAccount: isCheque ? 'GL-1040 Cheques in Clearing' : 'GL-1001 Branch/CDM Cash Asset',
+            creditAccount: `${acc.accountId} Customer ${acc.type} Liability`,
+            feeAccount: 'N/A'
+          }
+        });
+
+        addNotification(
+          userId,
+          isCheque ? 'Cheque Deposited (Hold Active)' : `Credit Alert: ${formatCurrency(cleanAmount)}`,
+          isCheque
+            ? `${formatCurrency(cleanAmount)} added to Ledger Balance. Available after T+2 clearing.`
+            : `${formatCurrency(cleanAmount)} credited via ${channel} to ${acc.title}.`
+        );
+
+        saveState();
+        return { ok: true, utr, isCheque };
+      }
+
+      function clearAllChequeHolds(userId) {
+        const userAccs = getUserAccounts(userId);
+        let releasedTotal = 0;
+        userAccs.forEach((acc) => {
+          releasedTotal += getHoldTotal(acc);
+          acc.holds = [];
+        });
+        state.transactions.forEach((tx) => {
+          if (tx.userId === userId && tx.status === 'HOLD_PENDING') {
+            tx.status = 'SETTLED';
+          }
+        });
+        if (releasedTotal > 0) {
+          addNotification(
+            userId,
+            'Cheque Clearing Completed (T+2)',
+            `${formatCurrency(releasedTotal)} in cheque holds has been released to Available Balance.`
+          );
+        }
+        saveState();
+        return { ok: true, releasedTotal };
+      }
+
+      function simulateWithdrawal({ userId, accountId, channel, amount, pin }) {
+        const user = state.users.find((u) => u.id === userId);
+        if (!user || user.pin !== pin) {
+          return { ok: false, error: 'Invalid 4-digit PIN.' };
+        }
+
+        const acc = getAccountById(accountId);
+        const cleanAmount = Number(amount);
+        if (!acc || isNaN(cleanAmount) || cleanAmount <= 0) {
+          return { ok: false, error: 'Enter a valid withdrawal amount.' };
+        }
+
+        if (channel === 'ATM') {
+          if (cleanAmount % 100 !== 0) {
+            return { ok: false, error: 'ATM Dispenser Error: Amount must be in multiples of ₹100.' };
+          }
+          if (cleanAmount > acc.dailyAtmLimit) {
+            return {
+              ok: false,
+              error: `ATM Daily Limit Exceeded: Max ATM cash limit is ${formatCurrency(acc.dailyAtmLimit)}.`
+            };
+          }
+        }
+
+        const spendable = getMaxSpendablePower(acc);
+        if (cleanAmount > spendable) {
+          return {
+            ok: false,
+            error: `Insufficient Available Funds: Available spendable balance is ${formatCurrency(spendable)}.`
+          };
+        }
+
+        acc.ledgerBalance = Number((acc.ledgerBalance - cleanAmount).toFixed(2));
+        const utr = generateReference('WDR');
+
+        state.transactions.unshift({
+          txId: 'TXN-' + Date.now(),
+          utr,
+          userId,
+          accountId: acc.accountId,
+          date: new Date().toISOString(),
+          type: 'DEBIT',
+          channel,
+          narration: `${channel} Cash Withdrawal`,
+          amount: cleanAmount,
+          fee: 0,
+          balanceAfter: acc.ledgerBalance,
+          status: 'SETTLED',
+          journal: {
+            debitAccount: `${acc.accountId} Customer ${acc.type} Liability`,
+            creditAccount: channel === 'ATM' ? 'GL-1005 ATM Cash Cassette' : 'GL-1001 Teller Cash',
+            feeAccount: 'N/A'
+          }
+        });
+
+        const notes = calculateNotes(cleanAmount);
+
+        addNotification(
+          userId,
+          `Cash Withdrawal: ${formatCurrency(cleanAmount)}`,
+          `Dispensed via ${channel} from ${acc.title}. Available: ${formatCurrency(getAvailableBalance(acc))}.`
+        );
+
+        saveState();
+        return { ok: true, utr, notes };
+      }
+
+      function calculateNotes(amount) {
+        let rem = Math.floor(amount);
+        const denoms = [500, 200, 100];
+        const result = [];
+        denoms.forEach((d) => {
+          const count = Math.floor(rem / d);
+          if (count > 0) {
+            result.push({ denom: d, count });
+            rem %= d;
+          }
+        });
+        return result;
+      }
+
+      function accrueMonthlySavingsInterest(userId) {
+        const savAccounts = getUserAccounts(userId).filter((a) => a.type === 'SAVINGS');
+        let totalInterest = 0;
+
+        savAccounts.forEach((acc) => {
+          if (acc.ledgerBalance > 0) {
+            const interest = Number(((acc.ledgerBalance * (acc.interestRate / 100) * 30) / 365).toFixed(2));
+            if (interest > 0) {
+              acc.ledgerBalance = Number((acc.ledgerBalance + interest).toFixed(2));
+              totalInterest += interest;
+              state.transactions.unshift({
+                txId: 'TXN-' + Date.now() + Math.floor(Math.random() * 99),
+                utr: generateReference('INT'),
+                userId,
+                accountId: acc.accountId,
+                date: new Date().toISOString(),
+                type: 'CREDIT',
+                channel: 'SYSTEM',
+                narration: `Monthly Savings Interest Credit (${acc.interestRate}% p.a. ACT/365)`,
+                amount: interest,
+                fee: 0,
+                balanceAfter: acc.ledgerBalance,
+                status: 'SETTLED',
+                journal: {
+                  debitAccount: 'GL-5010 Depositor Interest Expense',
+                  creditAccount: `${acc.accountId} Customer Savings Liability`,
+                  feeAccount: 'N/A'
+                }
+              });
+            }
+          }
+        });
+
+        if (totalInterest > 0) {
+          addNotification(
+            userId,
+            'Monthly Savings Interest Credited',
+            `${formatCurrency(totalInterest)} credited at 4.25% p.a. (ACT/365 convention).`
+          );
+        }
+        saveState();
+        return { ok: true, totalInterest };
+      }
+
+      return {
+        loadState,
+        resetDemoData,
+        getState,
+        formatCurrency,
+        authenticateUser,
+        registerCustomer,
+        getUserAccounts,
+        getAccountById,
+        getHoldTotal,
+        getAvailableBalance,
+        getMaxSpendablePower,
+        getRailFee,
+        executeTransfer,
+        getLastTransferPayload,
+        addBeneficiary,
+        verifyBeneficiary,
+        deleteBeneficiary,
+        simulateDeposit,
+        clearAllChequeHolds,
+        simulateWithdrawal,
+        accrueMonthlySavingsInterest
+      };
+    })();
+
+    /* ============================================================================
+       MODULE 3: UI CONTROLLER & EVENT BINDINGS
+       ============================================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      BankingEngine.loadState();
+
+      let currentUser = null;
+      let maskBalances = false;
+
+      function showToast(title, message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<strong>${title}</strong><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 4500);
+      }
+
+      function displayMoney(amount) {
+        if (maskBalances) return '₹ ••••••';
+        return BankingEngine.formatCurrency(amount);
+      }
+
+      function renderDemoProfileCards() {
+        const container = document.getElementById('demo-profile-cards');
+        const { users } = BankingEngine.getState();
+        container.innerHTML = '';
+
+        users.forEach((u) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'demo-profile-btn';
+          btn.innerHTML = `
+            <div class="demo-top">
+              <span>${u.name}</span>
+              <span class="mono">${u.cif}</span>
+            </div>
+            <div class="demo-meta">${u.roleLabel} • ${u.scenarioNote}</div>
+          `;
+          btn.addEventListener('click', () => {
+            loginSuccess(u);
+            showToast('Demo Profile Loaded', `Signed in as ${u.name} (PIN: ${u.pin})`, 'success');
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+
+      tabLogin.addEventListener('click', () => {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+      });
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+
+        const res = BankingEngine.authenticateUser(email, pass);
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        loginSuccess(res.user);
+      });
+
+      registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('register-error');
+        const res = BankingEngine.registerCustomer({
+          name: document.getElementById('reg-name').value,
+          email: document.getElementById('reg-email').value,
+          phone: document.getElementById('reg-phone').value,
+          password: document.getElementById('reg-password').value,
+          pin: document.getElementById('reg-pin').value,
+          initialDeposit: document.getElementById('reg-deposit').value
+        });
+
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        loginSuccess(res.user);
+        showToast('KYC Completed', 'Savings & Current accounts created in sandbox!', 'success');
+      });
+
+      function loginSuccess(user) {
+        currentUser = user;
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+
+        const initials = user.name
+          .split(' ')
+          .map((n) => n[0])
+          .slice(0, 2)
+          .join('')
+          .toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('sidebar-user-name').textContent = user.name;
+        document.getElementById('sidebar-cif').textContent = `CIF: ${user.cif} | PIN: ${user.pin}`;
+        document.getElementById('tx-pin').value = user.pin;
+        document.getElementById('wd-pin').value = user.pin;
+
+        switchView('dashboard');
+        refreshAllUI();
+      }
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        currentUser = null;
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        renderDemoProfileCards();
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        BankingEngine.resetDemoData();
+        renderDemoProfileCards();
+        if (currentUser) {
+          const freshUser = BankingEngine.getState().users.find((u) => u.id === currentUser.id);
+          if (freshUser) {
+            currentUser = freshUser;
+            refreshAllUI();
+          } else {
+            document.getElementById('btn-logout').click();
+          }
+        }
+        showToast('Sandbox Reset', 'All demo balances, holds, and transactions restored.', 'warning');
+      });
+
+      const viewTitles = {
+        dashboard: ['Dashboard & Accounts', 'Real-time multi-account overview & liquidity status'],
+        transfers: ['Fund Transfers', 'IMPS, NEFT, RTGS & internal account sweeps with live journal preview'],
+        beneficiaries: ['Beneficiary Management', 'Manage external payees, IFSC codes & cooling-period limits'],
+        teller: ['Deposit & Withdrawal Simulator', 'Branch cash/cheque clearing holds & ATM cash dispenser'],
+        history: ['Transaction History', 'Searchable audit log with double-entry accounting vouchers'],
+        statements: ['Account Statements', 'Generate formal statements, export CSV, or print PDF'],
+        lab: ['Banking Simulator Lab', 'Guided edge-case scenarios & retail banking knowledge quiz']
+      };
+
+      function switchView(viewKey) {
+        document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+        document.getElementById(`view-${viewKey}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === viewKey);
+        });
+
+        const [title, sub] = viewTitles[viewKey] || ['Dashboard', ''];
+        document.getElementById('page-title').textContent = title;
+        document.getElementById('page-subtitle').textContent = sub;
+        document.getElementById('sidebar').classList.remove('open');
+
+        if (viewKey === 'statements') renderStatement();
+        if (viewKey === 'lab') renderQuiz();
+      }
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      document.querySelectorAll('[data-nav-target]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.navTarget));
+      });
+
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+      });
+
+      document.getElementById('btn-toggle-mask').addEventListener('click', () => {
+        maskBalances = !maskBalances;
+        document.getElementById('mask-label').textContent = maskBalances ? 'Show Balances' : 'Hide Balances';
+        refreshAllUI();
+      });
+
+      const notifDropdown = document.getElementById('notif-dropdown');
+      document.getElementById('btn-notif-bell').addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => notifDropdown.classList.add('hidden'));
+      notifDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+      document.getElementById('btn-mark-read').addEventListener('click', () => {
+        if (!currentUser) return;
+        BankingEngine.getState().notifications.forEach((n) => {
+          if (n.userId === currentUser.id) n.read = true;
+        });
+        renderNotifications();
+      });
+
+      function renderNotifications() {
+        if (!currentUser) return;
+        const list = BankingEngine.getState().notifications.filter((n) => n.userId === currentUser.id);
+        const unread = list.filter((n) => !n.read).length;
+        document.getElementById('notif-badge').textContent = unread;
+
+        const container = document.getElementById('notif-list');
+        if (list.length === 0) {
+          container.innerHTML = '<div class="notif-item">No notifications yet.</div>';
+          return;
+        }
+        container.innerHTML = list
+          .map(
+            (n) => `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+              <strong>${n.title}</strong>
+              <div>${n.message}</div>
+              <time>${n.timestamp}</time>
+            </div>`
+          )
+          .join('');
+      }
+
+      function refreshAllUI() {
+        if (!currentUser) return;
+        populateAccountDropdowns();
+        renderDashboard();
+        updateTransferPreview();
+        renderBeneficiaries();
+        renderHoldsList();
+        renderHistoryTable();
+        renderNotifications();
+      }
+
+      function populateAccountDropdowns() {
+        const accounts = BankingEngine.getUserAccounts(currentUser.id);
+        const optionsHtml = accounts
+          .map(
+            (a) =>
+              `<option value="${a.accountId}">${a.title} (**${a.accountNumber.slice(-4)}) — Avail: ${BankingEngine.formatCurrency(
+                BankingEngine.getAvailableBalance(a)
+              )}</option>`
+          )
+          .join('');
+
+        ['tx-source-acc', 'tx-dest-acc', 'dep-account', 'wd-account', 'stmt-account'].forEach((id) => {
+          const el = document.getElementById(id);
+          const prevVal = el.value;
+          el.innerHTML = optionsHtml;
+          if (prevVal && accounts.some((a) => a.accountId === prevVal)) {
+            el.value = prevVal;
+          }
+        });
+
+        if (accounts.length > 1) {
+          document.getElementById('tx-dest-acc').value = accounts[1].accountId;
+        }
+
+        const filterAcc = document.getElementById('filter-account');
+        filterAcc.innerHTML =
+          '<option value="ALL">All Accounts</option>' +
+          accounts.map((a) => `<option value="${a.accountId}">${a.title}</option>`).join('');
+
+        const bens = BankingEngine.getState().beneficiaries.filter((b) => b.userId === currentUser.id);
+        const benSelect = document.getElementById('tx-beneficiary');
+        benSelect.innerHTML =
+          bens.length > 0
+            ? bens
+                .map(
+                  (b) =>
+                    `<option value="${b.id}">${b.name} — ${b.bankName} (${
+                      b.verified ? 'Verified' : 'Cooling Cap ₹50k'
+                    })</option>`
+                )
+                .join('')
+            : '<option value="">No beneficiaries added yet</option>';
+      }
+
+      function renderDashboard() {
+        const accounts = BankingEngine.getUserAccounts(currentUser.id);
+        const txs = BankingEngine.getState().transactions.filter((t) => t.userId === currentUser.id);
+
+        let totalAvail = 0;
+        let totalLedger = 0;
+        let totalHolds = 0;
+
+        accounts.forEach((a) => {
+          totalAvail += BankingEngine.getAvailableBalance(a);
+          totalLedger += a.ledgerBalance;
+          totalHolds += BankingEngine.getHoldTotal(a);
+        });
+
+        const totalInflow = txs.filter((t) => t.type === 'CREDIT').reduce((s, t) => s + t.amount, 0);
+        const totalOutflow = txs.filter((t) => t.type === 'DEBIT').reduce((s, t) => s + t.amount, 0);
+
+        document.getElementById('kpi-available').textContent = displayMoney(totalAvail);
+        document.getElementById('kpi-ledger').textContent = displayMoney(totalLedger);
+        document.getElementById('kpi-holds-note').textContent = `Includes ${BankingEngine.formatCurrency(
+          totalHolds
+        )} uncleared cheque holds`;
+        document.getElementById('kpi-inflow').textContent = displayMoney(totalInflow);
+        document.getElementById('kpi-outflow').textContent = displayMoney(totalOutflow);
+
+        const grid = document.getElementById('accounts-grid');
+        grid.innerHTML = accounts
+          .map((acc) => {
+            const avail = BankingEngine.getAvailableBalance(acc);
+            const isSav = acc.type === 'SAVINGS';
+            const belowMab = avail < acc.minAvgBalance;
+
+            return `
+            <div class="account-card ${isSav ? 'savings' : 'current'}">
+              <div class="acc-top">
+                <span class="acc-type-badge">${acc.type} ACCOUNT</span>
+                <span class="acc-number">A/C: ${acc.accountNumber} • ${acc.ifsc}</span>
+              </div>
+              <h4>${acc.title}</h4>
+              <div class="acc-balance-label">Available Balance (Ledger: ${displayMoney(acc.ledgerBalance)})</div>
+              <div class="acc-balance-amount">${displayMoney(avail)}</div>
+              <div class="acc-details-grid">
+                <div>
+                  <span>${isSav ? 'Interest Rate' : 'Overdraft Limit'}</span>
+                  <strong>${isSav ? acc.interestRate + '% p.a.' : BankingEngine.formatCurrency(acc.overdraftLimit)}</strong>
+                </div>
+                <div>
+                  <span>Min Avg Bal (MAB)</span>
+                  <strong>${BankingEngine.formatCurrency(acc.minAvgBalance)} ${belowMab ? '⚠️' : '✔'}</strong>
+                </div>
+                <div>
+                  <span>Daily Transfer Cap</span>
+                  <strong>${BankingEngine.formatCurrency(acc.dailyTransferLimit)}</strong>
+                </div>
+              </div>
+            </div>`;
+          })
+          .join('');
+
+        const recentTbody = document.getElementById('dashboard-recent-tbody');
+        const recent = txs.slice(0, 5);
+        recentTbody.innerHTML = recent
+          .map((t) => {
+            const acc = BankingEngine.getAccountById(t.accountId);
+            const isCredit = t.type === 'CREDIT';
+            return `
+            <tr>
+              <td>${new Date(t.date).toLocaleDateString('en-IN')}</td>
+              <td>
+                <strong>${t.narration}</strong><br/>
+                <span class="mono" style="font-size:11px;color:#64748b;">UTR: ${t.utr}</span>
+              </td>
+              <td>${acc ? acc.type : '-'}</td>
+              <td><span class="badge ${isCredit ? 'badge-success' : 'badge-danger'}">${t.type}</span></td>
+              <td class="text-right mono ${isCredit ? 'text-success' : 'text-danger'}">
+                ${isCredit ? '+' : '-'}${displayMoney(t.amount)}
+              </td>
+            </tr>`;
+          })
+          .join('');
+      }
+
+      document.getElementById('btn-accrue-interest').addEventListener('click', () => {
+        const res = BankingEngine.accrueMonthlySavingsInterest(currentUser.id);
+        refreshAllUI();
+        showToast(
+          'Interest Batch Posted',
+          `Credited ${BankingEngine.formatCurrency(res.totalInterest)} to Savings Account.`,
+          'success'
+        );
+      });
+
+      const txMode = document.getElementById('tx-mode');
+      const txSource = document.getElementById('tx-source-acc');
+      const txRail = document.getElementById('tx-rail');
+      const txAmount = document.getElementById('tx-amount');
+
+      txMode.addEventListener('change', () => {
+        const isInternal = txMode.value === 'internal';
+        document.getElementById('tx-dest-ext-group').classList.toggle('hidden', isInternal);
+        document.getElementById('tx-dest-int-group').classList.toggle('hidden', !isInternal);
+        updateTransferPreview();
+      });
+
+      [txSource, txRail, txAmount].forEach((el) => el.addEventListener('input', updateTransferPreview));
+
+      function updateTransferPreview() {
+        if (!currentUser) return;
+        const isInternal = txMode.value === 'internal';
+        const amount = Math.max(0, Number(txAmount.value) || 0);
+        const fee = BankingEngine.getRailFee(txRail.value, isInternal);
+        const total = amount + fee;
+        const srcAcc = BankingEngine.getAccountById(txSource.value);
+        const avail = srcAcc ? BankingEngine.getAvailableBalance(srcAcc) : 0;
+
+        document.getElementById('prev-principal').textContent = BankingEngine.formatCurrency(amount);
+        document.getElementById('prev-fee').textContent = BankingEngine.formatCurrency(fee);
+        document.getElementById('prev-total').textContent = BankingEngine.formatCurrency(total);
+        document.getElementById('prev-remaining').textContent = BankingEngine.formatCurrency(avail - total);
+
+        document.getElementById('prev-dr').textContent = BankingEngine.formatCurrency(total);
+        document.getElementById('prev-cr-main').textContent = BankingEngine.formatCurrency(amount);
+        document.getElementById('prev-cr-fee').textContent = BankingEngine.formatCurrency(fee);
+      }
+
+      document.getElementById('transfer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('transfer-error');
+        const res = BankingEngine.executeTransfer({
+          userId: currentUser.id,
+          mode: txMode.value,
+          sourceAccountId: txSource.value,
+          destAccountId: document.getElementById('tx-dest-acc').value,
+          beneficiaryId: document.getElementById('tx-beneficiary').value,
+          rail: txRail.value,
+          amount: txAmount.value,
+          remarks: document.getElementById('tx-remarks').value,
+          pin: document.getElementById('tx-pin').value,
+          idempotencyKey: 'IDEMP-' + Date.now()
+        });
+
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.classList.remove('hidden');
+          showToast('Transfer Rejected', res.error, 'error');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        document.getElementById('btn-retry-idempotency').disabled = false;
+        refreshAllUI();
+        showToast(
+          'Transfer Settled',
+          `${BankingEngine.formatCurrency(res.receipt.amount)} sent (UTR: ${res.receipt.utr})`,
+          'success'
+        );
+      });
+
+      document.getElementById('btn-retry-idempotency').addEventListener('click', () => {
+        const lastPayload = BankingEngine.getLastTransferPayload();
+        if (!lastPayload) return;
+        const res = BankingEngine.executeTransfer(lastPayload);
+        if (res.idempotentReplay) {
+          showToast(
+            'Idempotent Replay Blocked Duplicate Debit!',
+            `Same Idempotency-Key detected. Returned original UTR ${res.receipt.utr} without debiting again.`,
+            'warning'
+          );
+        }
+      });
+
+      document.getElementById('beneficiary-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('ben-error');
+        const res = BankingEngine.addBeneficiary({
+          userId: currentUser.id,
+          name: document.getElementById('ben-name').value,
+          bankName: document.getElementById('ben-bank').value,
+          ifsc: document.getElementById('ben-ifsc').value,
+          accountNumber: document.getElementById('ben-acc').value,
+          dailyLimit: document.getElementById('ben-limit').value
+        });
+
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        e.target.reset();
+        refreshAllUI();
+        showToast('Beneficiary Registered', 'Cooling-period limit (₹50,000) active until verified.', 'success');
+      });
+
+      function renderBeneficiaries() {
+        const list = BankingEngine.getState().beneficiaries.filter((b) => b.userId === currentUser.id);
+        document.getElementById('ben-count-badge').textContent = `${list.length} Registered`;
+        const container = document.getElementById('beneficiaries-list');
+
+        if (list.length === 0) {
+          container.innerHTML = '<p class="card-sub">No beneficiaries registered yet.</p>';
+          return;
+        }
+
+        container.innerHTML = list
+          .map(
+            (b) => `
+          <div class="ben-card">
+            <div>
+              <strong>${b.name} ${
+              b.verified
+                ? '<span class="badge badge-success">Verified</span>'
+                : '<span class="badge badge-warning">Cooling Cap ₹50k</span>'
+            }</strong>
+              <span>${b.bankName} • A/C: <span class="mono">${b.accountNumber}</span> • IFSC: <span class="mono">${b.ifsc}</span></span><br/>
+              <span>Daily Limit: <strong>${BankingEngine.formatCurrency(b.dailyLimit)}</strong></span>
+            </div>
+            <div class="btn-row">
+              ${
+                !b.verified
+                  ? `<button class="btn btn-secondary btn-sm" data-verify-ben="${b.id}">Verify OTP</button>`
+                  : ''
+              }
+              <button class="btn btn-outline btn-sm" data-del-ben="${b.id}">Remove</button>
+            </div>
+          </div>`
+          )
+          .join('');
+
+        container.querySelectorAll('[data-verify-ben]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            BankingEngine.verifyBeneficiary(currentUser.id, btn.dataset.verifyBen);
+            refreshAllUI();
+            showToast('OTP Verified', 'Full beneficiary daily transfer limit unlocked.', 'success');
+          });
+        });
+
+        container.querySelectorAll('[data-del-ben]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            BankingEngine.deleteBeneficiary(currentUser.id, btn.dataset.delBen);
+            refreshAllUI();
+            showToast('Beneficiary Removed', 'Payee deleted from your transfer list.', 'info');
+          });
+        });
+      }
+
+      document.getElementById('deposit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = BankingEngine.simulateDeposit({
+          userId: currentUser.id,
+          accountId: document.getElementById('dep-account').value,
+          channel: document.getElementById('dep-channel').value,
+          amount: document.getElementById('dep-amount').value,
+          note: document.getElementById('dep-note').value
+        });
+
+        if (res.ok) {
+          refreshAllUI();
+          showToast(
+            res.isCheque ? 'Cheque Hold Created' : 'Deposit Credited',
+            res.isCheque
+              ? 'Added to Ledger Balance; Available Balance updates after T+2 clearing.'
+              : `Deposit settled immediately (Ref: ${res.utr}).`,
+            res.isCheque ? 'warning' : 'success'
+          );
+        }
+      });
+
+      function renderHoldsList() {
+        const accounts = BankingEngine.getUserAccounts(currentUser.id);
+        const holds = accounts.flatMap((a) =>
+          (a.holds || []).map((h) => ({ ...h, accountTitle: a.title }))
+        );
+        const container = document.getElementById('holds-list');
+        if (holds.length === 0) {
+          container.innerHTML = '<p class="card-sub" style="margin-top:8px;">No uncleared cheque holds.</p>';
+          return;
+        }
+        container.innerHTML = holds
+          .map(
+            (h) => `
+          <div class="hold-item">
+            <span>${h.reason} (${h.accountTitle})</span>
+            <strong class="mono">${BankingEngine.formatCurrency(h.amount)}</strong>
+          </div>`
+          )
+          .join('');
+      }
+
+      document.getElementById('btn-clear-holds').addEventListener('click', () => {
+        const res = BankingEngine.clearAllChequeHolds(currentUser.id);
+        refreshAllUI();
+        showToast(
+          'Clearing House Batch Complete',
+          res.releasedTotal > 0
+            ? `Released ${BankingEngine.formatCurrency(res.releasedTotal)} to Available Balance.`
+            : 'No pending holds to clear.',
+          'success'
+        );
+      });
+
+      document.getElementById('withdraw-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('wd-error');
+        const res = BankingEngine.simulateWithdrawal({
+          userId: currentUser.id,
+          accountId: document.getElementById('wd-account').value,
+          channel: document.getElementById('wd-channel').value,
+          amount: document.getElementById('wd-amount').value,
+          pin: document.getElementById('wd-pin').value
+        });
+
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.classList.remove('hidden');
+          showToast('Withdrawal Declined', res.error, 'error');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        const atmBox = document.getElementById('atm-dispenser-box');
+        const notesGrid = document.getElementById('atm-notes-breakdown');
+        atmBox.classList.remove('hidden');
+        notesGrid.innerHTML = res.notes
+          .map((n) => `<span class="note-pill">₹${n.denom} × ${n.count} notes</span>`)
+          .join('');
+
+        refreshAllUI();
+        showToast('Cash Dispensed', `Withdrawal completed (Ref: ${res.utr}).`, 'success');
+      });
+
+      ['filter-search', 'filter-account', 'filter-type', 'filter-date-from', 'filter-date-to'].forEach(
+        (id) => {
+          document.getElementById(id).addEventListener('input', renderHistoryTable);
+        }
+      );
+
+      document.getElementById('btn-clear-filters').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-account').value = 'ALL';
+        document.getElementById('filter-type').value = 'ALL';
+        document.getElementById('filter-date-from').value = '';
+        document.getElementById('filter-date-to').value = '';
+        renderHistoryTable();
+      });
+
+      function renderHistoryTable() {
+        const query = document.getElementById('filter-search').value.trim().toLowerCase();
+        const accFilter = document.getElementById('filter-account').value;
+        const typeFilter = document.getElementById('filter-type').value;
+        const fromDate = document.getElementById('filter-date-from').value;
+        const toDate = document.getElementById('filter-date-to').value;
+
+        const allTxs = BankingEngine.getState().transactions.filter((t) => t.userId === currentUser.id);
+
+        const filtered = allTxs.filter((t) => {
+          if (accFilter !== 'ALL' && t.accountId !== accFilter) return false;
+          if (typeFilter !== 'ALL' && t.type !== typeFilter) return false;
+          if (query && !`${t.narration} ${t.utr} ${t.channel}`.toLowerCase().includes(query)) {
+            return false;
+          }
+          const txDay = t.date.slice(0, 10);
+          if (fromDate && txDay < fromDate) return false;
+          if (toDate && txDay > toDate) return false;
+          return true;
+        });
+
+        document.getElementById('history-count-badge').textContent = `${filtered.length} Records`;
+        const tbody = document.getElementById('history-tbody');
+
+        tbody.innerHTML = filtered
+          .map((t) => {
+            const acc = BankingEngine.getAccountById(t.accountId);
+            const isCredit = t.type === 'CREDIT';
+            return `
+            <tr>
+              <td>${new Date(t.date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+              <td class="mono">${t.utr}</td>
+              <td>${acc ? acc.title : '-'}</td>
+              <td>
+                <strong>${t.narration}</strong><br/>
+                <span class="badge badge-info">${t.channel}</span>
+              </td>
+              <td>
+                <span class="badge ${t.status === 'SETTLED' ? 'badge-success' : 'badge-warning'}">${t.status}</span>
+              </td>
+              <td class="text-right mono ${isCredit ? 'text-success' : 'text-danger'}">
+                ${isCredit ? '+' : '-'}${displayMoney(t.amount)}
+              </td>
+              <td class="text-right mono">${displayMoney(t.balanceAfter)}</td>
+              <td>
+                <button class="btn btn-outline btn-sm" data-voucher-id="${t.txId}">GL Entry</button>
+              </td>
+            </tr>`;
+          })
+          .join('');
+
+        tbody.querySelectorAll('[data-voucher-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tx = allTxs.find((item) => item.txId === btn.dataset.voucherId);
+            if (tx) openVoucherModal(tx);
+          });
+        });
+      }
+
+      function openVoucherModal(tx) {
+        const body = document.getElementById('voucher-body');
+        body.innerHTML = `
+          <div class="preview-box">
+            <div class="preview-row"><span>Transaction UTR:</span><strong class="mono">${tx.utr}</strong></div>
+            <div class="preview-row"><span>Timestamp:</span><strong>${new Date(tx.date).toLocaleString('en-IN')}</strong></div>
+            <div class="preview-row"><span>Payment Rail / Channel:</span><strong>${tx.channel}</strong></div>
+            <div class="preview-row"><span>Amount:</span><strong>${BankingEngine.formatCurrency(tx.amount)}</strong></div>
+          </div>
+          <div class="journal-box">
+            <h4>General Ledger Double-Entry Posting</h4>
+            <div class="journal-line debit"><span>DR: ${tx.journal.debitAccount}</span><span>${BankingEngine.formatCurrency(tx.amount)}</span></div>
+            <div class="journal-line credit"><span>CR: ${tx.journal.creditAccount}</span><span>${BankingEngine.formatCurrency(tx.amount - (tx.fee || 0))}</span></div>
+            <div class="journal-line credit"><span>FEE: ${tx.journal.feeAccount}</span><span>${BankingEngine.formatCurrency(tx.fee || 0)}</span></div>
+          </div>
+        `;
+        document.getElementById('voucher-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-close-modal').addEventListener('click', () => {
+        document.getElementById('voucher-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-generate-stmt').addEventListener('click', renderStatement);
+
+      function renderStatement() {
+        if (!currentUser) return;
+        const accId = document.getElementById('stmt-account').value;
+        const acc = BankingEngine.getAccountById(accId);
+        if (!acc) return;
+
+        const fromDate = document.getElementById('stmt-from').value;
+        const toDate = document.getElementById('stmt-to').value;
+
+        const txs = BankingEngine.getState()
+          .transactions.filter((t) => t.accountId === accId)
+          .filter((t) => {
+            const d = t.date.slice(0, 10);
+            if (fromDate && d < fromDate) return false;
+            if (toDate && d > toDate) return false;
+            return true;
+          })
+          .slice()
+          .reverse();
+
+        document.getElementById('stmt-acc-title').textContent = acc.title;
+        document.getElementById('stmt-acc-num').textContent = `A/C: ${acc.accountNumber}`;
+        document.getElementById('stmt-ifsc').textContent = `IFSC: ${acc.ifsc}`;
+        document.getElementById('stmt-holder-name').textContent = currentUser.name;
+        document.getElementById('stmt-cif').textContent = currentUser.cif;
+        document.getElementById('stmt-period-label').textContent =
+          fromDate || toDate ? `${fromDate || 'Start'} to ${toDate || 'Present'}` : 'All Available Dates';
+
+        const credits = txs.filter((t) => t.type === 'CREDIT').reduce((s, t) => s + t.amount, 0);
+        const debits = txs.filter((t) => t.type === 'DEBIT').reduce((s, t) => s + t.amount, 0);
+        const closing = acc.ledgerBalance;
+        const opening = Number((closing - credits + debits).toFixed(2));
+
+        document.getElementById('stmt-opening').textContent = BankingEngine.formatCurrency(opening);
+        document.getElementById('stmt-credits').textContent = BankingEngine.formatCurrency(credits);
+        document.getElementById('stmt-debits').textContent = BankingEngine.formatCurrency(debits);
+        document.getElementById('stmt-closing').textContent = BankingEngine.formatCurrency(closing);
+
+        const tbody = document.getElementById('stmt-tbody');
+        tbody.innerHTML =
+          txs.length === 0
+            ? '<tr><td colspan="6">No transactions in selected statement period.</td></tr>'
+            : txs
+                .map(
+                  (t) => `
+                <tr>
+                  <td>${new Date(t.date).toLocaleDateString('en-IN')}</td>
+                  <td class="mono">${t.utr}</td>
+                  <td>${t.narration}</td>
+                  <td class="text-right mono">${t.type === 'DEBIT' ? BankingEngine.formatCurrency(t.amount) : '-'}</td>
+                  <td class="text-right mono">${t.type === 'CREDIT' ? BankingEngine.formatCurrency(t.amount) : '-'}</td>
+                  <td class="text-right mono">${BankingEngine.formatCurrency(t.balanceAfter)}</td>
+                </tr>`
+                )
+                .join('');
+      }
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const accId = document.getElementById('stmt-account').value;
+        const acc = BankingEngine.getAccountById(accId);
+        const txs = BankingEngine.getState().transactions.filter((t) => t.accountId === accId);
+
+        const rows = [
+          ['Date', 'UTR', 'Type', 'Channel', 'Narration', 'Amount', 'BalanceAfter'],
+          ...txs.map((t) => [
+            t.date.slice(0, 10),
+            t.utr,
+            t.type,
+            t.channel,
+            `"${t.narration.replace(/"/g, '""')}"`,
+            t.amount.toFixed(2),
+            t.balanceAfter.toFixed(2)
+          ])
+        ];
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+        const link = document.createElement('a');
+        link.setAttribute('href', encodeURI(csvContent));
+        link.setAttribute('download', `NexusCore_Statement_${acc.accountNumber}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('CSV Downloaded', 'Account statement exported as CSV.', 'success');
+      });
+
+      document.getElementById('btn-print-stmt').addEventListener('click', () => {
+        renderStatement();
+        window.print();
+      });
+
+      document.querySelectorAll('[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.scenario;
+          const accounts = BankingEngine.getUserAccounts(currentUser.id);
+          if (sc === 'nsf') {
+            switchView('transfers');
+            document.getElementById('tx-amount').value = 950000;
+            document.getElementById('tx-remarks').value = 'NSF Stress Test';
+            updateTransferPreview();
+            showToast('NSF Scenario Loaded', 'Click "Authorize & Execute Transfer" to observe atomic NSF rejection.', 'info');
+          } else if (sc === 'cheque') {
+            BankingEngine.simulateDeposit({
+              userId: currentUser.id,
+              accountId: accounts[0].accountId,
+              channel: 'CHEQUE',
+              amount: 50000,
+              note: 'LAB-CHQ-771'
+            });
+            refreshAllUI();
+            switchView('dashboard');
+            showToast('Cheque Hold Simulated', 'Compare Ledger Balance vs. Available Balance on your Savings Card.', 'warning');
+          } else if (sc === 'overdraft') {
+            const curAcc = accounts.find((a) => a.type === 'CURRENT') || accounts[0];
+            switchView('transfers');
+            document.getElementById('tx-source-acc').value = curAcc.accountId;
+            document.getElementById('tx-amount').value = Math.round(BankingEngine.getAvailableBalance(curAcc) + 5000);
+            document.getElementById('tx-remarks').value = 'Overdraft Facility Test';
+            updateTransferPreview();
+            showToast('Overdraft Scenario Loaded', 'Transfer exceeds cash balance by ₹5,000 using Current OD limit.', 'info');
+          } else if (sc === 'interest') {
+            document.getElementById('btn-accrue-interest').click();
+            switchView('history');
+          }
+        });
+      });
+
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = BANKING_QUIZ_QUESTIONS.map(
+          (q) => `
+          <div class="quiz-question" id="quiz-${q.id}">
+            <p>${q.question}</p>
+            <div class="quiz-options">
+              ${q.options
+                .map(
+                  (opt, idx) =>
+                    `<button type="button" class="quiz-opt-btn" data-qid="${q.id}" data-idx="${idx}">${opt}</button>`
+                )
+                .join('')}
+            </div>
+            <div class="quiz-exp hidden" style="margin-top:8px;font-size:12px;color:#334155;"></div>
+          </div>`
+        ).join('');
+
+        container.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const q = BANKING_QUIZ_QUESTIONS.find((item) => item.id === btn.dataset.qid);
+            const chosen = Number(btn.dataset.idx);
+            const parent = document.getElementById(`quiz-${q.id}`);
+            const buttons = parent.querySelectorAll('.quiz-opt-btn');
+
+            buttons.forEach((b, i) => {
+              b.disabled = true;
+              if (i === q.answerIndex) b.classList.add('correct');
+              else if (i === chosen) b.classList.add('wrong');
+            });
+
+            const exp = parent.querySelector('.quiz-exp');
+            exp.textContent = (chosen === q.answerIndex ? '✅ Correct! ' : '❌ Incorrect. ') + q.explanation;
+            exp.classList.remove('hidden');
+          });
+        });
+      }
+
+      renderDemoProfileCards();
+    });
+  </script>
+</body>
+</html>
